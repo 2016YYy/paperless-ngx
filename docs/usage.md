@@ -858,7 +858,8 @@ templates do not overwrite it.
   parsing a date or reading a QR code or barcode instead of text.
 - **Date format**: for the "Parse date" transform, the format of the date using
   [Python date codes](https://docs.python.org/3/library/datetime.html#format-codes), e.g. `%d.%m.%Y`.
-  Leave it empty to detect the format automatically.
+  Leave it empty to detect the format automatically. Numeric dates such as `08.06.2026` are then read in
+  the order set by [`PAPERLESS_DATE_ORDER`](configuration.md#PAPERLESS_DATE_ORDER).
 - **Validation regex**: a regular expression the whole value must match. Values that do not match are not
   written.
 
@@ -894,9 +895,11 @@ can still be run manually.
 To run templates on documents that are already in Paperless-ngx, open the **Actions** menu on the document
 details page:
 
-- **Run Zone OCR** runs every enabled template that matches the document.
+- **Run Zone OCR** runs every enabled template that matches the document and that both you and the
+  document's owner can view, the same templates that would run automatically.
 - The button next to it opens a dialog where you can choose one template to run
-  instead. A template you choose runs even if it does not match the document or is disabled.
+  instead. A template you choose runs even if it does not match the document, is disabled, or the document's
+  owner cannot view it.
 
 Both actions use the file version selected in document details. The latest version is selected by default.
 Extracted values update the document's metadata, which is shared across its versions. If no template
