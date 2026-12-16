@@ -2146,18 +2146,12 @@ class DocumentViewSet(
         try:
             attachments: list[EmailAttachment] = []
             for doc in documents:
-                attachment_path = (
-                    doc.archive_path
-                    if use_archive_version and doc.has_archive_version
-                    else doc.source_path
-                )
+                use_archive = use_archive_version and doc.has_archive_version
                 attachments.append(
                     EmailAttachment(
-                        path=attachment_path,
-                        mime_type=doc.mime_type,
-                        friendly_name=doc.get_public_filename(
-                            archive=use_archive_version and doc.has_archive_version,
-                        ),
+                        path=doc.archive_path if use_archive else doc.source_path,
+                        mime_type="application/pdf" if use_archive else doc.mime_type,
+                        friendly_name=doc.get_public_filename(archive=use_archive),
                     ),
                 )
 
@@ -2473,6 +2467,7 @@ class DocumentViewSet(
                     required=False,
                     allow_null=True,
                 ),
+                "version_index": serializers.IntegerField(allow_null=True),
                 "is_root": serializers.BooleanField(),
             },
         ),
@@ -2523,6 +2518,7 @@ class DocumentViewSet(
             {
                 "id": version_doc.id,
                 "added": version_doc.added,
+                "version_index": version_doc.version_index,
                 "version_label": version_doc.version_label,
                 "checksum": version_doc.checksum,
                 "is_root": version_doc.id == root_doc.id,
